@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  tailscale:
+    image: tailscale/tailscale:latest
+    hostname: teamspeak-server
+    environment:
+      - TS_AUTHKEY=INSERISCI_QUI_LA_TUA_CHIAVE_TAILSCALE
+      - TS_STATE_DIR=/var/lib/tailscale
+    volumes:
+      - tailscale-data:/var/lib/tailscale
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    restart: unless-stopped
+
+  teamspeak:
+    image: teamspeak:latest
+    network_mode: "service:tailscale"
+    environment:
+      - TS3SERVER_LICENSE=accept
+    volumes:
+      - ts3-data:/var/ts3server
+    depends_on:
+      - tailscale
+    restart: unless-stopped
+
+volumes:
+  tailscale-data:
+  ts3-data:
